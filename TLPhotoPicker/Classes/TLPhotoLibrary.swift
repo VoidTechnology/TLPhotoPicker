@@ -136,7 +136,26 @@ extension TLPhotoLibrary {
     func getOption(configure: TLPhotosPickerConfigure) -> PHFetchOptions {
         let options: PHFetchOptions
         if let fetchOption = configure.fetchOption {
-            options = fetchOption
+            // 必须用一份独立实例:下面的 merge(predicate:) 是就地改 options 的,而
+            // configure.fetchOption 是调用方持有的共享实例。改它的话每调一次 getOption 就
+            // 多叠一层同样的谓词(切一次相册调一次),切得越多查询越慢。筛选结果不变,
+            // 所以不会有人报障。
+            //
+            // 用 copy() 而不是手抄字段清单:PHFetchOptions 自己声明了 NSCopying
+            // (Photos/PHFetchOptions.h),而且它在运行时有 9 个头文件里没有的可写属性
+            // (photoLibrary、changeDetectionCriteria 等,清单见 FetchOptionsIsolationTests),
+            // 手抄的清单一上手就已经漏了 9 个。
+            //
+            // 头文件里 NSCopying 没有版本标注,但同一个头文件对逐个属性都标了 API_AVAILABLE,
+            // 所以这里仍然先问一次 responds:拷不出来就退回修复前的行为,宁可慢也不能崩、
+            // 更不能改筛选结果。
+            if fetchOption.responds(to: #selector(NSCopying.copy(with:))),
+                let copied = fetchOption.copy() as? PHFetchOptions {
+                options = copied
+            }else {
+                assertionFailure("PHFetchOptions.copy() 失效,getOption 退回了就地修改共享实例")
+                options = fetchOption
+            }
         }else {
             options = PHFetchOptions()
             options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]

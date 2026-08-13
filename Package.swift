@@ -30,6 +30,14 @@ let package = Package(
                 .process("Classes/TLPhotosPickerViewController.xib"),
                 .process("Assets.xcassets")
             ]
+        ),
+        // 依赖方解析这份 manifest 时会忽略 test target，不影响 App 侧构建。
+        // 跑法：xcodebuild test -scheme TLPhotoPicker -destination 'platform=iOS Simulator,name=…'
+        // （UIKit 依赖决定了 swift test 跑不了）
+        .testTarget(
+            name: "TLPhotoPickerTests",
+            dependencies: ["TLPhotoPicker"],
+            path: "Tests/TLPhotoPickerTests"
         )
     ]
 )
