@@ -228,7 +228,16 @@ extension TLPhotoLibrary {
                 var assetCollections = [TLAssetsCollection]()
                 for (type,subType) in fetchCollectionTypes {
                     if type == .smartAlbum {
-                        getSmartAlbum(subType: subType, result: &assetCollections)
+                        let smartAlbum = getSmartAlbum(subType: subType, result: &assetCollections)
+                        // 「最近项目」单独先交出去。等全部相册扫完才回调的话,首屏空白的时长由
+                        // 用户有多少个自建相册、库有多大决定;首屏其实只用得到这一个相册。
+                        // 相册列表的种类与顺序仍然完全由后面那次 loadCompleteAllCollection 决定,
+                        // 这里不改 assetCollections 的内容,只是提前交出其中一项。
+                        if subType == .smartAlbumUserLibrary, let cameraRoll = smartAlbum {
+                            DispatchQueue.main.async {
+                                self?.delegate?.loadCameraRollCollection(collection: cameraRoll)
+                            }
+                        }
                     }else {
                         getAlbum(subType: subType, result: &assetCollections)
                     }
