@@ -162,6 +162,10 @@ open class TLCollectionViewAdapter: NSObject {
 // MARK: - UICollectionViewDelegate
 extension TLCollectionViewAdapter: UICollectionViewDelegate {
     public func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        viewController?.collectionView(collectionView, didSelectItemAt: indexPath)
+    }
+
+    func selectPhotoCell(_ collectionView: UICollectionView, at indexPath: IndexPath) {
         guard let collection = state.focusedCollection,
               let cell = collectionView.cellForItem(at: indexPath) as? TLPhotoCollectionViewCell else {
             return
@@ -225,6 +229,10 @@ extension TLCollectionViewAdapter: UICollectionViewDataSource {
     }
 
     open func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        viewController?.collectionView(collectionView, cellForItemAt: indexPath) ?? makePhotoCell(collectionView, at: indexPath)
+    }
+
+    func makePhotoCell(_ collectionView: UICollectionView, at indexPath: IndexPath) -> UICollectionViewCell {
         func makeCell(nibName: String) -> TLPhotoCollectionViewCell {
             let cell = collectionView.dequeueReusableCell(withReuseIdentifier: nibName, for: indexPath) as! TLPhotoCollectionViewCell
             cell.configure = configure
@@ -276,7 +284,16 @@ extension TLCollectionViewAdapter: UICollectionViewDataSource {
         }
 
         if let phAsset = asset.phAsset {
-            loadImage(for: phAsset, cell: cell, indexPath: indexPath, tlAsset: asset, usePrefetch: configure.usedPrefetch)
+            if let edited = viewController?.delegate?.getEditedImage(with: phAsset) {
+                cell.update(with: phAsset)
+                cell.imageView?.image = edited
+                if configure.allowedVideo {
+                    cell.durationView?.isHidden = asset.type != .video
+                    cell.duration = asset.type == .video ? phAsset.duration : nil
+                }
+            } else {
+                loadImage(for: phAsset, cell: cell, indexPath: indexPath, tlAsset: asset, usePrefetch: configure.usedPrefetch)
+            }
 
             if configure.allowedLivePhotos {
                 cell.liveBadgeImageView?.image = asset.type == .livePhoto ? PHLivePhotoView.livePhotoBadgeImage(options: .overContent) : nil
@@ -378,6 +395,6 @@ extension TLCollectionViewAdapter: UICollectionViewDelegateFlowLayout {
     
     open func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
         // Default implementation - can be overridden by subclasses
-        return UIEdgeInsets.zero
+        return (collectionViewLayout as? UICollectionViewFlowLayout)?.sectionInset ?? .zero
     }
 }

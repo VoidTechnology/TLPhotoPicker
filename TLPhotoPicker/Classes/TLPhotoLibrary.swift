@@ -11,6 +11,7 @@ import Photos
 
 protocol TLPhotoLibraryDelegate: AnyObject {
     func loadCameraRollCollection(collection: TLAssetsCollection)
+    func needShowWhenIsEmpty(collection: TLAssetsCollection) -> Bool
     func loadCompleteAllCollection(collections: [TLAssetsCollection])
 }
 
@@ -233,7 +234,7 @@ extension TLPhotoLibrary {
                     var assetsCollection = TLAssetsCollection(collection: collection)
                     assetsCollection.title = configure.customLocalizedTitle[assetsCollection.title] ?? assetsCollection.title
                     assetsCollection.fetchResult = PHAsset.fetchAssets(in: collection, options: options)
-                    if assetsCollection.count > 0 {
+                    if assetsCollection.count > 0 || delegate?.needShowWhenIsEmpty(collection: assetsCollection) == true {
                         result.append(assetsCollection)
                     }
                 }
@@ -258,7 +259,7 @@ extension TLPhotoLibrary {
                 var assetsCollection = TLAssetsCollection(collection: collection)
                 assetsCollection.title = configure.customLocalizedTitle[assetsCollection.title] ?? assetsCollection.title
                 assetsCollection.fetchResult = PHAsset.fetchAssets(in: collection, options: options)
-                if assetsCollection.count > 0 || useCameraButton {
+                if assetsCollection.count > 0 || useCameraButton || delegate?.needShowWhenIsEmpty(collection: assetsCollection) == true {
                     result.append(assetsCollection)
                     return assetsCollection
                 }
@@ -329,7 +330,7 @@ extension TLPhotoLibrary {
                     var assetsCollection = TLAssetsCollection(collection: collection)
                     assetsCollection.title = configure.customLocalizedTitle[assetsCollection.title] ?? assetsCollection.title
                     assetsCollection.fetchResult = PHAsset.fetchAssets(in: collection, options: options)
-                    if assetsCollection.count > 0, !assetCollections.contains(where: { $0.localIdentifier == collection.localIdentifier }) {
+                    if assetsCollection.count > 0 || self?.delegate?.needShowWhenIsEmpty(collection: assetsCollection) == true, !assetCollections.contains(where: { $0.localIdentifier == collection.localIdentifier }) {
                         assetCollections.append(assetsCollection)
                     }
                 })

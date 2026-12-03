@@ -11,9 +11,7 @@
 //  focusFirstCollectionPredicate）。同步上游时上游重构会把它们盖掉，而**盖掉的表现不是报错，
 //  是 App 侧下一次构建才失败**——那时人已经在改别的东西了。
 //
-//  这里**故意不包含**两处已经被上游搬走的成员：`collectionView(_:cellForItemAt:)` 与
-//  `collectionView(_:didSelectItemAt:)`（现在在 TLCollectionViewAdapter 里）。它们属于 App 侧
-//  适配工作，不该由库侧偷偷补回一个 VC 版本来掩盖——见 #27 的 App 侧适配清单。
+//  MadBox 对网格渲染与选择的覆写由 MadBoxAdapterTests 单独验证。
 //
 
 import Photos

@@ -55,6 +55,14 @@ open class TLPhotosPickerViewController: UIViewController {
     public let selectionService: TLPhotoSelectionService
     public let libraryService: TLPhotoLibraryService
 
+    @objc open dynamic func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        collectionViewAdapter.makePhotoCell(collectionView, at: indexPath)
+    }
+
+    @objc open dynamic func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        collectionViewAdapter.selectPhotoCell(collectionView, at: indexPath)
+    }
+
     // MARK: - Adapters
     open lazy var collectionViewAdapter: TLCollectionViewAdapter = {
         let adapter = createCollectionViewAdapter()
@@ -275,7 +283,7 @@ open class TLPhotosPickerViewController: UIViewController {
         }
     }
     
-    private func checkAuthorization() {
+    public func checkAuthorization() {
         if #available(iOS 14.0, *) {
             let status = PHPhotoLibrary.authorizationStatus(for:  .readWrite)
             processAuthorization(status: status)
@@ -376,7 +384,10 @@ extension TLPhotosPickerViewController {
             return
         }
         let count = CGFloat(self.configure.numberOfColumn)
-        let width = floor((self.view.frame.size.width - (self.configure.minimumInteritemSpacing * (count-1))) / count)
+        layout.sectionInset.left = 10
+        layout.sectionInset.right = 10
+        self.collectionView.backgroundColor = UIColor(white: 236.0/256.0, alpha: 1)
+        let width = floor((self.view.bounds.width - layout.sectionInset.left - layout.sectionInset.right - (self.configure.minimumInteritemSpacing * (count-1))) / count)
         self.thumbnailSize = CGSize(width: width, height: width)
         layout.itemSize = self.thumbnailSize
         layout.minimumInteritemSpacing = self.configure.minimumInteritemSpacing
@@ -719,6 +730,10 @@ extension TLPhotosPickerViewController: TLPhotoLibraryDelegate {
         self.delegate?.loadCameraRollCollection(collection: collection)
     }
     
+    func needShowWhenIsEmpty(collection: TLAssetsCollection) -> Bool {
+        delegate?.needShowWhenIsEmpty(collection: collection) ?? false
+    }
+
     func loadCompleteAllCollection(collections: [TLAssetsCollection]) {
         self.collections = collections
         self.focusFirstCollection()
