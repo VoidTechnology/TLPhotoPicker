@@ -4,10 +4,34 @@ Guide for upgrading TLPhotoPicker across versions.
 
 ## Table of Contents
 
+- [Upgrading to 2.2.x](#upgrading-to-22x)
 - [Upgrading to 2.1.x](#upgrading-to-21x)
 - [Upgrading from 1.x to 2.x](#upgrading-from-1x-to-2x)
 - [Breaking Changes](#breaking-changes)
 - [Deprecated APIs](#deprecated-apis)
+
+## Upgrading to 2.2.x
+
+### Breaking Changes
+
+- **Minimum deployment target is now iOS 15.0** (CocoaPods and Swift Package Manager).
+  Xcode 27 no longer builds for anything below iOS 15, so the CocoaPods release could not be validated with iOS 13.
+  Apps that still support iOS 13 or 14 should stay on 2.1.x (`pod 'TLPhotoPicker', '~> 2.1.0'` or `.upToNextMinor(from: "2.1.21")`).
+- `Package.swift` now uses `swift-tools-version:5.5`.
+
+No source changes are required.
+
+### What's New
+
+- ✅ **Date Navigation** - `initialScrollDate`, `dateScrubber` and `scrollTo(date:animated:)`. See [Date Navigation](CONFIGURATION.md#date-navigation)
+- ✅ **2.2.1** - `TLPhotosPickerLogDelegate.usedDateScrubber(picker:)` tells you when the user scrubs by date (optional, default empty). `selectedAlbum(picker:title:at:)` now has a default too, so every `TLPhotosPickerLogDelegate` method is optional as documented.
+- ✅ **SwiftUI embedding** - The picker can be wrapped in `UIViewControllerRepresentable` and shown with `fullScreenCover` or `sheet`
+
+### Behavior Changes
+
+- Done, Cancel and `didCaptureMediaURL` now dismiss the view controller that is actually presented (the picker,
+  or the navigation controller / SwiftUI host it is embedded in). Previously an embedded picker could also dismiss
+  the screen underneath. Modal and navigation-controller presentations behave as before.
 
 ## Upgrading to 2.1.x
 
